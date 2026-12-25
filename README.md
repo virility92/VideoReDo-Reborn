@@ -1,8 +1,8 @@
-# VideoReDo Reborn 0.2
+# VideoReDo Reborn 0.3
 
 An independent Windows 11 / WPF video editor inspired by the workflow of VideoReDo TVSuite. It is not affiliated with the original VideoReDo developers.
 
-## Version 0.2 features
+## Version 0.3 features
 
 - Open video files from the File menu or by drag-and-drop.
 - Playback with audio and video through LibVLC / LibVLCSharp.
@@ -46,7 +46,7 @@ dotnet run --project .\src\VideoReDoReborn\VideoReDoReborn.csproj
 6. Repeat for other unwanted sections.
 7. Keep **Skip cut segments during playback** enabled to preview the cut decision list.
 
-The 0.2 cut list is an edit-decision list only. It does not yet write a new output file. Smart rendering, frame-index-backed exact navigation, and export are planned for later versions.
+The 0.3 cut list is an edit-decision list only. It does not yet write a new output file. Smart rendering, frame-index-backed exact navigation, and export are planned for later versions.
 
 ## Notes on frame accuracy
 
