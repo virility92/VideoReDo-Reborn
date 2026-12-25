@@ -1,0 +1,136 @@
+<Window x:Class="VideoReDoReborn.MainWindow"
+        xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+        xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+        xmlns:vlc="clr-namespace:LibVLCSharp.WPF;assembly=LibVLCSharp.WPF"
+        Title="VideoReDo Reborn 0.3.0" Height="900" Width="1450" MinHeight="720" MinWidth="1100"
+        Background="#17191C" Foreground="#E8E8E8" AllowDrop="True"
+        Drop="Window_Drop" DragOver="Window_DragOver" Closing="Window_Closing">
+    <DockPanel>
+        <Menu DockPanel.Dock="Top" Background="#24272B" Foreground="#F4F6F8" Padding="3">
+            <Menu.Resources>
+                <SolidColorBrush x:Key="{x:Static SystemColors.MenuBrushKey}" Color="#292E35" />
+                <SolidColorBrush x:Key="{x:Static SystemColors.MenuTextBrushKey}" Color="#F4F6F8" />
+                <SolidColorBrush x:Key="{x:Static SystemColors.HighlightBrushKey}" Color="#46515E" />
+                <SolidColorBrush x:Key="{x:Static SystemColors.HighlightTextBrushKey}" Color="#FFFFFF" />
+            </Menu.Resources>
+            <MenuItem Header="File">
+                <MenuItem Header="Open video…" Click="Open_Click" InputGestureText="Ctrl+O"/>
+                <MenuItem Header="Export edited video…" Click="Export_Click" InputGestureText="Ctrl+E"/>
+                <Separator/>
+                <MenuItem Header="Exit" Click="Exit_Click"/>
+            </MenuItem>
+            <MenuItem Header="Edit">
+                <MenuItem Header="Mark In" Click="MarkIn_Click" InputGestureText="I"/>
+                <MenuItem Header="Mark Out / Add cut" Click="MarkOut_Click" InputGestureText="O"/>
+                <MenuItem Header="Remove selected cut" Click="RemoveCut_Click"/>
+                <MenuItem Header="Clear cut list" Click="ClearCuts_Click"/>
+            </MenuItem>
+            <MenuItem Header="Playback">
+                <MenuItem Header="Play / Pause" Click="PlayPause_Click" InputGestureText="Space"/>
+                <MenuItem Header="Previous frame" Click="PreviousFrame_Click" InputGestureText=","/>
+                <MenuItem Header="Next frame" Click="NextFrame_Click" InputGestureText="."/>
+            </MenuItem>
+            <MenuItem Header="Help"><MenuItem Header="About" Click="About_Click"/></MenuItem>
+        </Menu>
+        <Border DockPanel.Dock="Top" Background="#2B2F34" Padding="5">
+            <ToolBar Background="Transparent" BorderThickness="0">
+                <Button Content="Open" Click="Open_Click" Style="{StaticResource ToolbarButtonStyle}"/>
+                <Button x:Name="ExportButton" Content="Export video" Click="Export_Click" Style="{StaticResource ToolbarButtonStyle}" Background="#276749" BorderBrush="#48A878"/>
+                <Separator/>
+                <Button Content="▶ Play / Pause" Click="PlayPause_Click" Style="{StaticResource ToolbarButtonStyle}" Background="#285C86" BorderBrush="#4D91C4"/>
+                <Button Content="■ Stop" Click="Stop_Click" Style="{StaticResource ToolbarButtonStyle}" Background="#713B3B" BorderBrush="#A85A5A"/>
+                <Separator/>
+                <Button Content="|◀ Frame" Click="PreviousFrame_Click" ToolTip="Previous frame" Style="{StaticResource ToolbarButtonStyle}"/>
+                <Button Content="Frame ▶|" Click="NextFrame_Click" ToolTip="Next frame" Style="{StaticResource ToolbarButtonStyle}"/>
+                <Separator/>
+                <Button Content="Mark In" Click="MarkIn_Click" Style="{StaticResource ToolbarButtonStyle}"/>
+                <Button Content="Mark Out + Add Cut" Click="MarkOut_Click" Style="{StaticResource ToolbarButtonStyle}"/>
+                <Button Content="Remove selected cut" Click="RemoveCut_Click" Style="{StaticResource ToolbarButtonStyle}"/>
+                <Button Content="Clear cuts" Click="ClearCuts_Click" Style="{StaticResource ToolbarButtonStyle}"/>
+            </ToolBar>
+        </Border>
+        <StatusBar DockPanel.Dock="Bottom" Background="#25282D" Foreground="#D5D5D5">
+            <StatusBarItem><TextBlock x:Name="StatusText" Text="Ready — open a video or drag a file into this window."/></StatusBarItem>
+            <Separator/>
+            <StatusBarItem><TextBlock x:Name="PositionStatus" Text="00:00:00.000"/></StatusBarItem>
+            <Separator/>
+            <StatusBarItem><TextBlock x:Name="PlaybackStatus" Text="Stopped"/></StatusBarItem>
+        </StatusBar>
+        <Grid Margin="8">
+            <Grid.RowDefinitions>
+                <RowDefinition Height="*"/>
+                <RowDefinition Height="Auto"/>
+                <RowDefinition Height="210"/>
+            </Grid.RowDefinitions>
+            <Grid.ColumnDefinitions><ColumnDefinition Width="3*"/><ColumnDefinition Width="310"/></Grid.ColumnDefinitions>
+
+            <Border Grid.Row="0" Grid.Column="0" Background="#090A0B" BorderBrush="#41464D" BorderThickness="1" Margin="0,0,8,8">
+                <vlc:VideoView x:Name="VideoPlayer" HorizontalAlignment="Stretch" VerticalAlignment="Stretch">
+                    <Grid Background="#01000000" IsHitTestVisible="False">
+                        <TextBlock x:Name="PreviewPlaceholder" Text="Open a video to begin" Foreground="#777E87" FontSize="22"
+                                   HorizontalAlignment="Center" VerticalAlignment="Center"/>
+                        <Border Background="#99000000" VerticalAlignment="Bottom" Padding="8">
+                            <TextBlock x:Name="PreviewFileName" Text="No video loaded" Foreground="#EEEEEE" TextTrimming="CharacterEllipsis"/>
+                        </Border>
+                    </Grid>
+                </vlc:VideoView>
+            </Border>
+
+            <Border Grid.Row="0" Grid.Column="1" Background="{StaticResource PanelBrush}" Padding="12" Margin="0,0,0,8">
+                <ScrollViewer VerticalScrollBarVisibility="Auto">
+                    <StackPanel>
+                        <TextBlock Text="VIDEO INFORMATION" FontWeight="Bold" Foreground="{StaticResource AccentBrush}" Margin="0,0,0,12"/>
+                        <TextBlock Text="File" Foreground="#9299A2"/><TextBlock x:Name="InfoFile" Text="—" TextWrapping="Wrap" Margin="0,2,0,10"/>
+                        <TextBlock Text="Container" Foreground="#9299A2"/><TextBlock x:Name="InfoFormat" Text="—" Margin="0,2,0,10" TextWrapping="Wrap"/>
+                        <TextBlock Text="Video codec" Foreground="#9299A2"/><TextBlock x:Name="InfoCodec" Text="—" Margin="0,2,0,10" TextWrapping="Wrap"/>
+                        <TextBlock Text="Resolution" Foreground="#9299A2"/><TextBlock x:Name="InfoResolution" Text="—" Margin="0,2,0,10"/>
+                        <TextBlock Text="Frame rate" Foreground="#9299A2"/><TextBlock x:Name="InfoFrameRate" Text="—" Margin="0,2,0,10"/>
+                        <TextBlock Text="Video bitrate" Foreground="#9299A2"/><TextBlock x:Name="InfoBitrate" Text="—" Margin="0,2,0,10"/>
+                        <TextBlock Text="Duration" Foreground="#9299A2"/><TextBlock x:Name="InfoDuration" Text="—" Margin="0,2,0,10"/>
+                        <TextBlock Text="Audio" Foreground="#9299A2"/><TextBlock x:Name="InfoAudio" Text="—" TextWrapping="Wrap" Margin="0,2,0,10"/>
+                        <Separator Margin="0,8"/>
+                        <TextBlock Text="AUDIO VOLUME" Foreground="#9299A2"/>
+                        <Slider x:Name="VolumeSlider" Minimum="0" Maximum="100" Value="80" ValueChanged="VolumeSlider_ValueChanged"/>
+                        <TextBlock Text="CUT PREVIEW" Foreground="#9299A2" Margin="0,8,0,2"/>
+                        <CheckBox x:Name="PreviewCutsCheck" Content="Skip cut segments during playback" IsChecked="True" Foreground="#E8E8E8"/>
+                    </StackPanel>
+                </ScrollViewer>
+            </Border>
+
+            <Border Grid.Row="1" Grid.ColumnSpan="2" Background="#25282D" Margin="0,0,0,8" Padding="8">
+                <StackPanel>
+                    <Slider x:Name="SeekSlider" Minimum="0" Maximum="1" Value="0" IsEnabled="False" IsMoveToPointEnabled="True"
+                            ValueChanged="SeekSlider_ValueChanged" PreviewMouseLeftButtonDown="SeekSlider_MouseDown"
+                            PreviewMouseLeftButtonUp="SeekSlider_Released" KeyUp="SeekSlider_KeyUp"/>
+                    <Grid>
+                        <Grid.ColumnDefinitions><ColumnDefinition Width="Auto"/><ColumnDefinition Width="*"/><ColumnDefinition Width="Auto"/></Grid.ColumnDefinitions>
+                        <TextBlock x:Name="CurrentTimeText" Text="00:00:00.000"/>
+                        <TextBlock Grid.Column="2" x:Name="TotalTimeText" Text="00:00:00.000"/>
+                    </Grid>
+                    <TextBlock x:Name="MarkSummary" Text="No active IN/OUT selection" Foreground="#D99A36" Margin="0,5,0,0"/>
+                </StackPanel>
+            </Border>
+
+            <Border Grid.Row="2" Grid.ColumnSpan="2" Background="{StaticResource PanelBrush}" Padding="10">
+                <Grid>
+                    <Grid.RowDefinitions><RowDefinition Height="Auto"/><RowDefinition Height="*"/><RowDefinition Height="Auto"/></Grid.RowDefinitions>
+                    <DockPanel>
+                        <TextBlock Text="EDIT DECISION LIST — CUT SEGMENTS" FontWeight="Bold" Foreground="{StaticResource AccentBrush}"/>
+                        <TextBlock x:Name="CutSummary" DockPanel.Dock="Right" Text="0 cuts" Foreground="#B8BEC6"/>
+                    </DockPanel>
+                    <ListView x:Name="SegmentList" Grid.Row="1" Margin="0,8" Background="#1D2024" Foreground="#E8E8E8" BorderBrush="#41464D">
+                        <ListView.View>
+                            <GridView>
+                                <GridViewColumn Header="#" DisplayMemberBinding="{Binding Number}" Width="45"/>
+                                <GridViewColumn Header="IN (cut start)" DisplayMemberBinding="{Binding InText}" Width="170"/>
+                                <GridViewColumn Header="OUT (cut end)" DisplayMemberBinding="{Binding OutText}" Width="170"/>
+                                <GridViewColumn Header="Duration" DisplayMemberBinding="{Binding DurationText}" Width="150"/>
+                            </GridView>
+                        </ListView.View>
+                    </ListView>
+                    <TextBlock Grid.Row="2" Text="Mark IN, seek to the end of the unwanted section, then Mark OUT + Add Cut. Cut preview skips these ranges; the source file is not modified." Foreground="#9299A2" TextWrapping="Wrap"/>
+                </Grid>
+            </Border>
+        </Grid>
+    </DockPanel>
+</Window>
